@@ -1,0 +1,21 @@
+$ curl -s -i http://127.0.0.1:8001/health
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.11.18
+Date: Mon, 07 Dec 2026 17:39:58 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 16
+
+{"status": "ok"}[код завершения: 0]
+
+$ curl -s 'http://127.0.0.1:8001/api/price?amount=5000&zone=city'
+{"fee": 1000, "total": 6000}[код завершения: 0]
+
+$ curl -s -i 'http://127.0.0.1:8001/api/price?amount=abc&zone=city'
+HTTP/1.0 400 Bad Request
+Server: BaseHTTP/0.6 Python/3.11.18
+Date: Mon, 07 Dec 2026 17:39:58 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 22
+
+{"error": "bad input"}[код завершения: 0]
+

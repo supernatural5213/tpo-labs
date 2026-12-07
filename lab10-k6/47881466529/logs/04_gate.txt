@@ -1,0 +1,87 @@
+$ sed -i 's/p(95)<300/p(95)<0.001/' load.js && grep -n 'p(95)' load.js
+9:    http_req_duration: ['p(95)<0.001'],
+[код завершения: 0]
+
+$ k6 run --vus 1 --duration 5s --summary-export=results/summary_gate.json load.js
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: load.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 35s max duration (incl. graceful stop):
+              * default: 1 looping VUs for 5s (gracefulStop: 30s)
+
+
+running (01.0s), 1/1 VUs, 4 complete and 0 interrupted iterations
+default   [  20% ] 1 VUs  1.0s/5s
+
+running (02.0s), 1/1 VUs, 9 complete and 0 interrupted iterations
+default   [  40% ] 1 VUs  2.0s/5s
+
+running (03.0s), 1/1 VUs, 14 complete and 0 interrupted iterations
+default   [  60% ] 1 VUs  3.0s/5s
+
+running (04.0s), 1/1 VUs, 19 complete and 0 interrupted iterations
+default   [  80% ] 1 VUs  4.0s/5s
+
+running (05.0s), 1/1 VUs, 24 complete and 0 interrupted iterations
+default   [ 100% ] 1 VUs  5.0s/5s
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration
+    ✗ 'p(95)<0.001' p(95)=681.3µs
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 75      14.832744/s
+    checks_succeeded...: 100.00% 75 out of 75
+    checks_failed......: 0.00%   0 out of 75
+
+    ✓ health 200
+    ✓ price 200
+    ✓ total 6000
+
+    HTTP
+    http_req_duration..............: avg=460.01µs min=232.98µs med=443.97µs max=713.45µs p(90)=675.28µs p(95)=681.3µs 
+      { expected_response:true }...: avg=460.01µs min=232.98µs med=443.97µs max=713.45µs p(90)=675.28µs p(95)=681.3µs 
+    http_req_failed................: 0.00%  0 out of 50
+    http_reqs......................: 50     9.888496/s
+
+    EXECUTION
+    iteration_duration.............: avg=202.2ms  min=201.52ms med=202.39ms max=202.8ms  p(90)=202.6ms  p(95)=202.67ms
+    iterations.....................: 25     4.944248/s
+    vus............................: 1      min=1       max=1
+    vus_max........................: 1      min=1       max=1
+
+    NETWORK
+    data_received..................: 9.1 kB 1.8 kB/s
+    data_sent......................: 4.4 kB 875 B/s
+
+
+
+
+running (05.1s), 0/1 VUs, 25 complete and 0 interrupted iterations
+default ✓ [ 100% ] 1 VUs  5s
+time="2026-12-07T17:52:58Z" level=error msg="thresholds on metrics 'http_req_duration' have been crossed"
+[код завершения: 99]
+
+$ sed -i 's/p(95)<0.001/p(95)<300/' load.js && grep -n 'p(95)' load.js
+9:    http_req_duration: ['p(95)<300'],
+[код завершения: 0]
+

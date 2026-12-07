@@ -1,0 +1,96 @@
+$ k6 run --vus 5 --duration 10s --summary-export=results/summary_boundary_5vu.json load_boundary.js
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: load_boundary.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 5 max VUs, 40s max duration (incl. graceful stop):
+              * default: 5 looping VUs for 10s (gracefulStop: 30s)
+
+
+running (01.0s), 5/5 VUs, 20 complete and 0 interrupted iterations
+default   [  10% ] 5 VUs  01.0s/10s
+
+running (02.0s), 5/5 VUs, 45 complete and 0 interrupted iterations
+default   [  20% ] 5 VUs  02.0s/10s
+
+running (03.0s), 5/5 VUs, 70 complete and 0 interrupted iterations
+default   [  30% ] 5 VUs  03.0s/10s
+
+running (04.0s), 5/5 VUs, 95 complete and 0 interrupted iterations
+default   [  40% ] 5 VUs  04.0s/10s
+
+running (05.0s), 5/5 VUs, 120 complete and 0 interrupted iterations
+default   [  50% ] 5 VUs  05.0s/10s
+
+running (06.0s), 5/5 VUs, 145 complete and 0 interrupted iterations
+default   [  60% ] 5 VUs  06.0s/10s
+
+running (07.0s), 5/5 VUs, 170 complete and 0 interrupted iterations
+default   [  70% ] 5 VUs  07.0s/10s
+
+running (08.0s), 5/5 VUs, 195 complete and 0 interrupted iterations
+default   [  80% ] 5 VUs  08.0s/10s
+
+running (09.0s), 5/5 VUs, 220 complete and 0 interrupted iterations
+default   [  90% ] 5 VUs  09.0s/10s
+
+running (10.0s), 5/5 VUs, 240 complete and 0 interrupted iterations
+default   [ 100% ] 5 VUs  10.0s/10s
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+    ✓ 'rate>0.999' rate=100.00%
+
+    http_req_duration
+    ✓ 'p(95)<300' p(95)=1.72ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1225    122.284699/s
+    checks_succeeded...: 100.00% 1225 out of 1225
+    checks_failed......: 0.00%   0 out of 1225
+
+    ✓ health 200
+    ✓ price 200
+    ✓ total 6000
+    ✓ edge 200
+    ✓ edge total 10000
+
+    HTTP
+    http_req_duration..............: avg=1.17ms  min=185.13µs med=1.15ms   max=3.94ms   p(90)=1.56ms   p(95)=1.72ms  
+      { expected_response:true }...: avg=1.17ms  min=185.13µs med=1.15ms   max=3.94ms   p(90)=1.56ms   p(95)=1.72ms  
+    http_req_failed................: 0.00%  0 out of 735
+    http_reqs......................: 735    73.370819/s
+
+    EXECUTION
+    iteration_duration.............: avg=204.4ms min=203.12ms med=204.34ms max=206.84ms p(90)=205.01ms p(95)=205.33ms
+    iterations.....................: 245    24.45694/s
+    vus............................: 5      min=5        max=5
+    vus_max........................: 5      min=5        max=5
+
+    NETWORK
+    data_received..................: 135 kB 14 kB/s
+    data_sent......................: 69 kB  6.9 kB/s
+
+
+
+
+running (10.0s), 0/5 VUs, 245 complete and 0 interrupted iterations
+default ✓ [ 100% ] 5 VUs  10s
+[код завершения: 0]
+
