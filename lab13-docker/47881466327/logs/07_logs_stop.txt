@@ -1,0 +1,34 @@
+$ docker logs lab13-api
+ * Serving Flask app 'app'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8003
+ * Running on http://172.17.0.2:8003
+[33mPress CTRL+C to quit[0m
+172.17.0.1 - - [07/Dec/2026 17:42:57] "GET /health HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:42:57] "GET /health HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:42:58] "GET /health HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:42:59] "GET /health HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:42:59] "GET /delivery?amount=0&zone=city HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:42:59] "GET /delivery?amount=9999&zone=region HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:42:59] "GET /delivery?amount=10000&zone=region HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:42:59] "[31m[1mGET /delivery?amount=-1&zone=city HTTP/1.1[0m" 400 -
+[код завершения: 0]
+
+$ docker stop lab13-api
+lab13-api
+[код завершения: 0]
+
+$ docker rm lab13-api
+lab13-api
+[код завершения: 0]
+
+$ docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+[код завершения: 0]
+
+$ curl -sS http://127.0.0.1:8003/health
+curl: (7) Failed to connect to 127.0.0.1 port 8003 after 0 ms: Could not connect to server
+[код завершения: 7]
+
