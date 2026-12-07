@@ -105,6 +105,15 @@ jobs:
           run logs/t7_packages.txt "jq '.dependencies | length' audit.json"
           run logs/t7_packages.txt "tail -n +3 packages.txt | wc -l"
 
+      - name: 10a Task 8 - dependency fix and re-check
+        run: |
+          source ../ci/log.sh
+          run logs/t8_fix.txt ".venv/bin/python -m pip list | grep -i -E '^(pip|setuptools) '"
+          run logs/t8_fix.txt ".venv/bin/python -m pip install -q --upgrade pip setuptools"
+          run logs/t8_fix.txt ".venv/bin/python -m pip list | grep -i -E '^(pip|setuptools) '"
+          run logs/t8_fix.txt ".venv/bin/python -m pip_audit --format json --output audit_after_fix.json"
+          run logs/t8_fix.txt "python analyze_audit.py audit_after_fix.json"
+
       - name: 11 Task 9 - mini check after changes
         run: |
           source ../ci/log.sh
@@ -121,4 +130,4 @@ jobs:
         if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bash ../ci/save_reports.sh lab11-security logs shots audit.json packages.txt zap_before.html zap_before.json zap_after.html zap_after.json
+        run: bash ../ci/save_reports.sh lab11-security logs shots audit.json audit_after_fix.json packages.txt zap_before.html zap_before.json zap_after.html zap_after.json
