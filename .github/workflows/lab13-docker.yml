@@ -52,6 +52,22 @@ jobs:
           run logs/03_pytest_local.txt ".venv/bin/python -m pytest -v test_api.py"
           test "$RC" = 0
 
+      - name: Task 8 - temporary defect city 1000 -> 1500
+        run: |
+          source ../ci/log.sh
+          run logs/t8_defect.txt "sed -i \"s/fee = 1000 if zone == 'city'/fee = 1500 if zone == 'city'/\" app.py && git diff app.py"
+          pkill -f "app.py" || true; sleep 1
+          nohup .venv/bin/python app.py > /tmp/app_defect.log 2>&1 &
+          wait_http http://127.0.0.1:8003/health
+          run logs/t8_defect.txt ".venv/bin/python -m pytest -v test_api.py"
+          test "$RC" != 0
+          pkill -f "app.py" || true; sleep 1
+          run logs/t8_defect.txt "git checkout app.py && grep -n \"if zone == 'city'\" app.py"
+          nohup .venv/bin/python app.py > /tmp/app_local2.log 2>&1 &
+          wait_http http://127.0.0.1:8003/health
+          run logs/t8_defect.txt ".venv/bin/python -m pytest -v test_api.py"
+          test "$RC" = 0
+
       - name: 4 Stop local app
         run: |
           source ../ci/log.sh
@@ -76,6 +92,24 @@ jobs:
           source ../ci/log.sh
           run logs/06_pytest_docker.txt ".venv/bin/python -m pytest -v test_api.py"
           test "$RC" = 0
+
+      - name: Task 7, 9, 10 - stability, logs, stopped service
+        run: |
+          source ../ci/log.sh
+          run logs/t7_stable.txt "for i in 1 2 3; do curl -s 'http://127.0.0.1:8003/delivery?amount=5000&zone=city'; echo; done"
+          run logs/t9_logs.txt "curl -s 'http://127.0.0.1:8003/delivery?amount=7000&zone=region'"
+          run logs/t9_logs.txt "curl -s 'http://127.0.0.1:8003/delivery?amount=500&zone=pickup'"
+          run logs/t9_logs.txt "docker logs lab13-api 2>&1 | tail -n 6"
+          run logs/t10_stop.txt "curl -sS http://127.0.0.1:8003/health"
+          run logs/t10_stop.txt "docker stop lab13-api"
+          run logs/t10_stop.txt "curl -sS http://127.0.0.1:8003/health"
+          run logs/t10_stop.txt "docker start lab13-api"
+          wait_http http://127.0.0.1:8003/health
+          run logs/t10_stop.txt "curl -sS http://127.0.0.1:8003/health"
+          run logs/t10_stop.txt "docker ps"
+          python ../ci/shot.py http://127.0.0.1:8003/zones shots/zones.png 700 200
+          python ../ci/shot.py "http://127.0.0.1:8003/delivery?amount=500&zone=pickup" shots/pickup.png 700 200
+          python ../ci/shot.py http://127.0.0.1:8003/unknown shots/unknown_404.png 700 260
 
       - name: 7 Logs, stop and remove container
         run: |
