@@ -1,0 +1,124 @@
+name: Lab11 ZAP and pip-audit
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ "lab11_security/**", ".github/workflows/lab11-security.yml" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: lab11_security
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 1 Prepare venv with pip-audit
+        run: |
+          source ../ci/log.sh
+          run logs/01_prepare.txt "python --version"
+          run logs/01_prepare.txt "python -m venv .venv"
+          run logs/01_prepare.txt ".venv/bin/python -m pip install -q pip-audit"
+          run logs/01_prepare.txt "ls -a . site"
+          pip install -q playwright && python -m playwright install --with-deps chromium > /dev/null 2>&1
+          docker pull -q ghcr.io/zaproxy/zaproxy:stable
+
+      - name: 2 Start site and check headers without scanner
+        run: |
+          source ../ci/log.sh
+          nohup python -m http.server 8002 --bind 0.0.0.0 --directory site > /tmp/http_before.log 2>&1 &
+          wait_http http://127.0.0.1:8002/delivery.html
+          run logs/02_curl_before.txt "curl -I http://127.0.0.1:8002/delivery.html"
+          mkdir -p shots
+          python ../ci/shot.py http://127.0.0.1:8002/delivery.html shots/form.png 700 420
+
+      - name: 3 ZAP baseline (passive) - before
+        run: |
+          source ../ci/log.sh
+          chmod a+w .
+          run logs/03_zap_before.txt 'docker run --rm -v "${PWD}:/zap/wrk/:rw" --add-host=host.docker.internal:host-gateway ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:8002/delivery.html -r zap_before.html -J zap_before.json -m 1'
+          python ../ci/shot.py "file://$PWD/zap_before.html" shots/zap_before.png 1100 900
+
+      - name: 4 Dependencies - pip-audit
+        run: |
+          source ../ci/log.sh
+          run logs/04_deps.txt ".venv/bin/python -m pip install -q -r requirements.txt"
+          run logs/04_deps.txt ".venv/bin/python -m pip list"
+          run logs/04_deps.txt ".venv/bin/python -m pip_audit --format json --output audit.json"
+          run logs/04_deps.txt "python -m json.tool audit.json | head -n 30"
+
+      - name: 5 Task 1 - existing and missing page
+        run: |
+          source ../ci/log.sh
+          run logs/t1_status.txt "curl -I http://127.0.0.1:8002/delivery.html"
+          run logs/t1_status.txt "curl -I http://127.0.0.1:8002/missing.html"
+
+      - name: 6 Task 2 - directory listing and service files
+        run: |
+          source ../ci/log.sh
+          run logs/t2_listing.txt "curl -s http://127.0.0.1:8002/"
+          run logs/t2_listing.txt "curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8002/audit.json"
+          run logs/t2_listing.txt "curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8002/.venv/pyvenv.cfg"
+          run logs/t2_listing.txt "curl -s --path-as-is -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8002/../audit.json"
+          run logs/t2_listing.txt "ls -a"
+          python ../ci/shot.py http://127.0.0.1:8002/ shots/root_listing.png 700 300
+
+      - name: 7 Task 3 - security headers before
+        run: |
+          source ../ci/log.sh
+          run logs/t3_headers.txt "curl -sI http://127.0.0.1:8002/delivery.html | grep -i -E 'content-type|x-content-type-options|referrer-policy'"
+
+      - name: 8 Task 4-5 - secure_server.py and re-check
+        run: |
+          source ../ci/log.sh
+          pkill -f "http.server 8002" || true; sleep 1
+          run logs/t5_after.txt "sed -i 's/127.0.0.1/0.0.0.0/' secure_server.py && grep -n 'ThreadingHTTPServer((' secure_server.py"
+          nohup python secure_server.py > /tmp/secure.log 2>&1 &
+          wait_http http://127.0.0.1:8002/delivery.html
+          run logs/t5_after.txt "curl -I http://127.0.0.1:8002/delivery.html"
+          run logs/t5_after.txt "curl -I http://127.0.0.1:8002/missing.html"
+          run logs/t5_zap_after.txt 'docker run --rm -v "${PWD}:/zap/wrk/:rw" --add-host=host.docker.internal:host-gateway ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:8002/delivery.html -r zap_after.html -J zap_after.json -m 1'
+          python ../ci/shot.py "file://$PWD/zap_after.html" shots/zap_after.png 1100 900
+          pkill -f secure_server.py || true; sleep 1
+          run logs/t5_after.txt "git checkout secure_server.py && grep -n 'ThreadingHTTPServer((' secure_server.py"
+
+      - name: 9 Task 6 - analyze audit.json
+        run: |
+          source ../ci/log.sh
+          run logs/t6_analyze.txt "python analyze_audit.py audit.json"
+
+      - name: 10 Task 7 - packages.txt
+        run: |
+          source ../ci/log.sh
+          run logs/t7_packages.txt ".venv/bin/python -m pip list > packages.txt && cat packages.txt"
+          run logs/t7_packages.txt "jq -c '.dependencies[] | select(.name==\"pytest\" or .name==\"playwright\" or .name==\"pip-audit\" or .name==\"pip\")' audit.json"
+          run logs/t7_packages.txt "jq '.dependencies | length' audit.json"
+          run logs/t7_packages.txt "tail -n +3 packages.txt | wc -l"
+
+      - name: 11 Task 9 - mini check after changes
+        run: |
+          source ../ci/log.sh
+          nohup python secure_server.py > /tmp/secure2.log 2>&1 &
+          wait_http http://127.0.0.1:8002/delivery.html
+          python ../ci/shot.py http://127.0.0.1:8002/delivery.html shots/form_after.png 700 420
+          run logs/t9_check.txt "curl -s http://127.0.0.1:8002/delivery.html | grep -o '<h1>.*</h1>'"
+          run logs/t9_check.txt "curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8002/delivery.html"
+          run logs/t9_check.txt "curl -sI http://127.0.0.1:8002/delivery.html | grep -i -E 'x-content-type-options|referrer-policy'"
+          run logs/t9_check.txt ".venv/bin/python -m pip_audit"
+          run logs/t9_check.txt "curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8002/audit.json"
+
+      - name: Save results to ci-reports branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ../ci/save_reports.sh lab11-security logs shots audit.json packages.txt zap_before.html zap_before.json zap_after.html zap_after.json

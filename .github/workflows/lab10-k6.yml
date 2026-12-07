@@ -1,0 +1,80 @@
+name: Lab10 k6 load test
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ "lab10_k6/**", ".github/workflows/lab10-k6.yml" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: lab10_k6
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: 1 Environment
+        run: |
+          source ../ci/log.sh
+          run logs/01_env.txt "python --version"
+          run logs/01_env.txt "k6 version"
+
+      - name: 2 Start server and manual check
+        run: |
+          source ../ci/log.sh
+          nohup python server.py > /tmp/server.log 2>&1 &
+          wait_http http://127.0.0.1:8001/health
+          run logs/02_server.txt "curl -s -i http://127.0.0.1:8001/health"
+          run logs/02_server.txt "curl -s 'http://127.0.0.1:8001/api/price?amount=5000&zone=city'"
+          run logs/02_server.txt "curl -s -i 'http://127.0.0.1:8001/api/price?amount=abc&zone=city'"
+          pip install -q playwright && python -m playwright install --with-deps chromium > /dev/null 2>&1
+          mkdir -p shots
+          python ../ci/shot.py http://127.0.0.1:8001/health shots/health.png 700 220
+          python ../ci/shot.py "http://127.0.0.1:8001/api/price?amount=5000&zone=city" shots/price.png 700 220
+
+      - name: 3 Three runs - 1, 5, 10 VU
+        run: |
+          source ../ci/log.sh
+          mkdir -p results
+          for v in 1 5 10; do
+            run logs/03_run_${v}vu.txt "k6 run --vus $v --duration 10s --summary-export=results/summary_${v}vu.json load.js"
+          done
+
+      - name: 4 Quality gate - strict threshold
+        run: |
+          source ../ci/log.sh
+          run logs/04_gate.txt "sed -i 's/p(95)<300/p(95)<0.001/' load.js && grep -n 'p(95)' load.js"
+          run logs/04_gate.txt "k6 run --vus 1 --duration 5s --summary-export=results/summary_gate.json load.js"
+          echo "$RC" > results/gate_exit_code.txt
+          run logs/04_gate.txt "sed -i 's/p(95)<0.001/p(95)<300/' load.js && grep -n 'p(95)' load.js"
+          run logs/05_restored.txt "k6 run --vus 1 --duration 10s --summary-export=results/summary_restored.json load.js"
+          git diff --exit-code load.js
+
+      - name: 5 Task 1 and 3 - boundary request, checks rate>0.999
+        run: |
+          source ../ci/log.sh
+          run logs/06_task1_3.txt "k6 run --vus 5 --duration 10s --summary-export=results/summary_boundary_5vu.json load_boundary.js"
+
+      - name: 6 Task 2 - think time sleep(1)
+        run: |
+          source ../ci/log.sh
+          run logs/07_task2.txt "k6 run --vus 5 --duration 10s --summary-export=results/summary_think_5vu.json load_think.js"
+
+      - name: Save results to ci-reports branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ../ci/save_reports.sh lab10-k6 logs results shots

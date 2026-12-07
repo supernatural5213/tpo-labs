@@ -1,0 +1,93 @@
+name: Lab13 API and Docker
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ "lab13_docker/**", ".github/workflows/lab13-docker.yml" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: lab13_docker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 1 Prepare project
+        run: |
+          source ../ci/log.sh
+          run logs/01_prepare.txt "python --version"
+          run logs/01_prepare.txt "python -m venv .venv"
+          run logs/01_prepare.txt ".venv/bin/python -m pip install -q flask pytest requests"
+          run logs/01_prepare.txt ".venv/bin/python -m pip list | grep -i -E 'flask|pytest|requests'"
+          pip install -q playwright && python -m playwright install --with-deps chromium > /dev/null 2>&1
+
+      - name: 2 Local run and manual check
+        run: |
+          source ../ci/log.sh
+          nohup .venv/bin/python app.py > /tmp/app_local.log 2>&1 &
+          wait_http http://127.0.0.1:8003/health
+          run logs/02_manual.txt "curl -s http://127.0.0.1:8003/health"
+          run logs/02_manual.txt "curl -s 'http://127.0.0.1:8003/delivery?amount=5000&zone=city'"
+          run logs/02_manual.txt "curl -s 'http://127.0.0.1:8003/delivery?amount=10000&zone=region'"
+          run logs/02_manual.txt "curl -s -i 'http://127.0.0.1:8003/delivery?amount=abc&zone=city'"
+          mkdir -p shots
+          python ../ci/shot.py http://127.0.0.1:8003/health shots/health.png 700 200
+          python ../ci/shot.py "http://127.0.0.1:8003/delivery?amount=5000&zone=city" shots/delivery_5000_city.png 700 200
+          python ../ci/shot.py "http://127.0.0.1:8003/delivery?amount=10000&zone=region" shots/delivery_10000_region.png 700 200
+
+      - name: 3 Pytest against local app
+        run: |
+          source ../ci/log.sh
+          run logs/03_pytest_local.txt ".venv/bin/python -m pytest -v test_api.py"
+          test "$RC" = 0
+
+      - name: 4 Stop local app
+        run: |
+          source ../ci/log.sh
+          pkill -f "app.py" || true; sleep 1
+          run logs/04_stopped_local.txt "curl -sS http://127.0.0.1:8003/health"
+
+      - name: 5 Docker build and run
+        run: |
+          source ../ci/log.sh
+          run logs/05_docker.txt "docker version --format 'Client {{.Client.Version}} / Server {{.Server.Version}}'"
+          run logs/05_docker.txt "cat Dockerfile .dockerignore"
+          run logs/05_docker.txt "docker build -t lab13-api:local ."
+          run logs/05_docker.txt "docker run -d --name lab13-api -p 127.0.0.1:8003:8003 lab13-api:local"
+          wait_http http://127.0.0.1:8003/health
+          run logs/05_docker.txt "docker ps"
+          run logs/05_docker.txt "docker images lab13-api"
+          run logs/05_docker.txt "curl -s http://127.0.0.1:8003/health"
+          python ../ci/shot.py http://127.0.0.1:8003/health shots/health_docker.png 700 200
+
+      - name: 6 Pytest against container
+        run: |
+          source ../ci/log.sh
+          run logs/06_pytest_docker.txt ".venv/bin/python -m pytest -v test_api.py"
+          test "$RC" = 0
+
+      - name: 7 Logs, stop and remove container
+        run: |
+          source ../ci/log.sh
+          run logs/07_logs_stop.txt "docker logs lab13-api"
+          run logs/07_logs_stop.txt "docker stop lab13-api"
+          run logs/07_logs_stop.txt "docker rm lab13-api"
+          run logs/07_logs_stop.txt "docker ps -a"
+          run logs/07_logs_stop.txt "curl -sS http://127.0.0.1:8003/health"
+
+      - name: Save results to ci-reports branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ../ci/save_reports.sh lab13-docker logs shots
