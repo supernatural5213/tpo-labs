@@ -1,0 +1,91 @@
+$ docker logs lab13-api
+ * Serving Flask app 'app'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8003
+ * Running on http://172.17.0.2:8003
+[33mPress CTRL+C to quit[0m
+172.17.0.1 - - [07/Dec/2026 17:46:36] "GET /health HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:46:36] "GET /health HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /health HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /health HTTP/1.1" 200 -
+[2026-12-07 17:46:37,870] INFO in app: delivery request: amount=0 zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=0&zone=city HTTP/1.1" 200 -
+[2026-12-07 17:46:37,876] INFO in app: delivery request: amount=9999 zone=region
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=9999&zone=region HTTP/1.1" 200 -
+[2026-12-07 17:46:37,880] INFO in app: delivery request: amount=10000 zone=region
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=10000&zone=region HTTP/1.1" 200 -
+[2026-12-07 17:46:37,884] INFO in app: delivery request: amount=-1 zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:37] "[31m[1mGET /delivery?amount=-1&zone=city HTTP/1.1[0m" 400 -
+[2026-12-07 17:46:37,887] INFO in app: delivery request: amount=5000 zone=
+172.17.0.1 - - [07/Dec/2026 17:46:37] "[31m[1mGET /delivery?amount=5000 HTTP/1.1[0m" 400 -
+[2026-12-07 17:46:37,891] INFO in app: delivery request: amount= zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:37] "[31m[1mGET /delivery?zone=city HTTP/1.1[0m" 400 -
+[2026-12-07 17:46:37,894] INFO in app: delivery request: amount=9999 zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=9999&zone=city HTTP/1.1" 200 -
+[2026-12-07 17:46:37,898] INFO in app: delivery request: amount=10000 zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=10000&zone=city HTTP/1.1" 200 -
+[2026-12-07 17:46:37,902] INFO in app: delivery request: amount=10001 zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=10001&zone=city HTTP/1.1" 200 -
+[2026-12-07 17:46:37,905] INFO in app: delivery request: amount=9999 zone=region
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=9999&zone=region HTTP/1.1" 200 -
+[2026-12-07 17:46:37,909] INFO in app: delivery request: amount=10000 zone=region
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=10000&zone=region HTTP/1.1" 200 -
+[2026-12-07 17:46:37,912] INFO in app: delivery request: amount=10001 zone=region
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=10001&zone=region HTTP/1.1" 200 -
+[2026-12-07 17:46:37,915] INFO in app: delivery request: amount=500 zone=pickup
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=500&zone=pickup HTTP/1.1" 200 -
+[2026-12-07 17:46:37,919] INFO in app: delivery request: amount=20000 zone=pickup
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=20000&zone=pickup HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /zones HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:46:37] "[33mGET /unknown HTTP/1.1[0m" 404 -
+172.17.0.1 - - [07/Dec/2026 17:46:37] "[31m[1mPOST /delivery HTTP/1.1[0m" 405 -
+[2026-12-07 17:46:37,931] INFO in app: delivery request: amount=5000 zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=5000&zone=city HTTP/1.1" 200 -
+[2026-12-07 17:46:37,934] INFO in app: delivery request: amount=5000 zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=5000&zone=city HTTP/1.1" 200 -
+[2026-12-07 17:46:37,936] INFO in app: delivery request: amount=5000 zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:37] "GET /delivery?amount=5000&zone=city HTTP/1.1" 200 -
+[2026-12-07 17:46:38,037] INFO in app: delivery request: amount=5000 zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:38] "GET /delivery?amount=5000&zone=city HTTP/1.1" 200 -
+[2026-12-07 17:46:38,045] INFO in app: delivery request: amount=5000 zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:38] "GET /delivery?amount=5000&zone=city HTTP/1.1" 200 -
+[2026-12-07 17:46:38,052] INFO in app: delivery request: amount=5000 zone=city
+172.17.0.1 - - [07/Dec/2026 17:46:38] "GET /delivery?amount=5000&zone=city HTTP/1.1" 200 -
+[2026-12-07 17:46:38,079] INFO in app: delivery request: amount=7000 zone=region
+172.17.0.1 - - [07/Dec/2026 17:46:38] "GET /delivery?amount=7000&zone=region HTTP/1.1" 200 -
+[2026-12-07 17:46:38,103] INFO in app: delivery request: amount=500 zone=pickup
+172.17.0.1 - - [07/Dec/2026 17:46:38] "GET /delivery?amount=500&zone=pickup HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:46:38] "GET /health HTTP/1.1" 200 -
+ * Serving Flask app 'app'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8003
+ * Running on http://172.17.0.2:8003
+[33mPress CTRL+C to quit[0m
+172.17.0.1 - - [07/Dec/2026 17:46:49] "GET /health HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:46:49] "GET /health HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:46:49] "GET /zones HTTP/1.1" 200 -
+[2026-12-07 17:46:50,862] INFO in app: delivery request: amount=500 zone=pickup
+172.17.0.1 - - [07/Dec/2026 17:46:50] "GET /delivery?amount=500&zone=pickup HTTP/1.1" 200 -
+172.17.0.1 - - [07/Dec/2026 17:46:52] "[33mGET /unknown HTTP/1.1[0m" 404 -
+[код завершения: 0]
+
+$ docker stop lab13-api
+lab13-api
+[код завершения: 0]
+
+$ docker rm lab13-api
+lab13-api
+[код завершения: 0]
+
+$ docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+[код завершения: 0]
+
+$ curl -sS http://127.0.0.1:8003/health
+curl: (7) Failed to connect to 127.0.0.1 port 8003 after 0 ms: Could not connect to server
+[код завершения: 7]
+

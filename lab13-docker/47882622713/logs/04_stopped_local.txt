@@ -1,0 +1,4 @@
+$ curl -sS http://127.0.0.1:8003/health
+curl: (7) Failed to connect to 127.0.0.1 port 8003 after 0 ms: Could not connect to server
+[код завершения: 7]
+

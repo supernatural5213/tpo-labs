@@ -1,0 +1,188 @@
+$ sed -i "s/fee = 1000 if zone == 'city'/fee = 1500 if zone == 'city'/" app.py && git diff app.py
+diff --git a/lab13_docker/app.py b/lab13_docker/app.py
+index d5b8c6e..0087984 100644
+--- a/lab13_docker/app.py
++++ b/lab13_docker/app.py
+@@ -29,7 +29,7 @@ def delivery():
+     if zone == 'pickup' or amount >= 10000:
+         fee = 0
+     else:
+-        fee = 1000 if zone == 'city' else 2000
++        fee = 1500 if zone == 'city' else 2000
+     delivery_type = 'free' if fee == 0 else 'paid'  # задание 4
+     return jsonify(fee=fee, total=amount + fee, delivery_type=delivery_type)
+ 
+[код завершения: 0]
+
+$ .venv/bin/python -m pytest -v test_api.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/tpo-labs/tpo-labs/lab13_docker/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/tpo-labs/tpo-labs
+configfile: pytest.ini
+collecting ... collected 19 items
+
+test_api.py::test_health PASSED                                          [  5%]
+test_api.py::test_delivery[0-city-1000-1000-paid] FAILED                 [ 10%]
+test_api.py::test_delivery[9999-region-2000-11999-paid] PASSED           [ 15%]
+test_api.py::test_delivery[10000-region-0-10000-free] PASSED             [ 21%]
+test_api.py::test_bad_amount PASSED                                      [ 26%]
+test_api.py::test_missing_zone PASSED                                    [ 31%]
+test_api.py::test_missing_amount PASSED                                  [ 36%]
+test_api.py::test_free_delivery_boundary[9999-city-1000] FAILED          [ 42%]
+test_api.py::test_free_delivery_boundary[10000-city-0] PASSED            [ 47%]
+test_api.py::test_free_delivery_boundary[10001-city-0] PASSED            [ 52%]
+test_api.py::test_free_delivery_boundary[9999-region-2000] PASSED        [ 57%]
+test_api.py::test_free_delivery_boundary[10000-region-0] PASSED          [ 63%]
+test_api.py::test_free_delivery_boundary[10001-region-0] PASSED          [ 68%]
+test_api.py::test_pickup_is_free[500] PASSED                             [ 73%]
+test_api.py::test_pickup_is_free[20000] PASSED                           [ 78%]
+test_api.py::test_zones PASSED                                           [ 84%]
+test_api.py::test_unknown_route PASSED                                   [ 89%]
+test_api.py::test_post_not_allowed PASSED                                [ 94%]
+test_api.py::test_same_request_is_stable FAILED                          [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_delivery[0-city-1000-1000-paid] _____________________
+
+amount = 0, zone = 'city', fee = 1000, total = 1000, delivery_type = 'paid'
+
+    @pytest.mark.parametrize('amount,zone,fee,total,delivery_type', [
+        (0, 'city', 1000, 1000, 'paid'),
+        (9999, 'region', 2000, 11999, 'paid'),
+        (10000, 'region', 0, 10000, 'free'),
+    ])
+    def test_delivery(amount, zone, fee, total, delivery_type):
+        r = get_delivery({'amount': amount, 'zone': zone})
+        assert r.status_code == 200
+>       assert r.json() == {'fee': fee, 'total': total, 'delivery_type': delivery_type}
+E       AssertionError: assert {'delivery_ty...'total': 1500} == {'fee': 1000,...type': 'paid'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'total': 1500} != {'total': 1000}
+E         {'fee': 1500} != {'fee': 1000}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {
+E         -     'fee': 1000,
+E         -     'total': 1000,
+E               'delivery_type': 'paid',
+E         +     'fee': 1500,
+E         +     'total': 1500,
+E           }
+
+test_api.py:26: AssertionError
+_________________ test_free_delivery_boundary[9999-city-1000] __________________
+
+amount = 9999, zone = 'city', fee = 1000
+
+    @pytest.mark.parametrize('amount,zone,fee', [
+        (9999, 'city', 1000),
+        (10000, 'city', 0),
+        (10001, 'city', 0),
+        (9999, 'region', 2000),
+        (10000, 'region', 0),
+        (10001, 'region', 0),
+    ])
+    def test_free_delivery_boundary(amount, zone, fee):
+        r = get_delivery({'amount': amount, 'zone': zone})
+        assert r.status_code == 200
+        data = r.json()
+>       assert data['fee'] == fee
+E       assert 1500 == 1000
+
+test_api.py:58: AssertionError
+_________________________ test_same_request_is_stable __________________________
+
+    def test_same_request_is_stable():
+        answers = [get_delivery({'amount': 5000, 'zone': 'city'}).json() for _ in range(3)]
+>       assert answers[0] == answers[1] == answers[2] == {'fee': 1000, 'total': 6000, 'delivery_type': 'paid'}
+E       AssertionError: assert {'delivery_ty...'total': 6500} == {'fee': 1000,...type': 'paid'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'total': 6500} != {'total': 6000}
+E         {'fee': 1500} != {'fee': 1000}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {
+E         -     'fee': 1000,
+E         -     'total': 6000,
+E               'delivery_type': 'paid',
+E         +     'fee': 1500,
+E         +     'total': 6500,
+E           }
+
+test_api.py:91: AssertionError
+=========================== short test summary info ============================
+FAILED test_api.py::test_delivery[0-city-1000-1000-paid] - AssertionError: assert {'delivery_ty...'total': 1500} == {'fee': 1000,...type': 'paid'}
+  
+  Omitting 1 identical items, use -vv to show
+  Differing items:
+  {'total': 1500} != {'total': 1000}
+  {'fee': 1500} != {'fee': 1000}
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    {
+  -     'fee': 1000,
+  -     'total': 1000,
+        'delivery_type': 'paid',
+  +     'fee': 1500,
+  +     'total': 1500,
+    }
+FAILED test_api.py::test_free_delivery_boundary[9999-city-1000] - assert 1500 == 1000
+FAILED test_api.py::test_same_request_is_stable - AssertionError: assert {'delivery_ty...'total': 6500} == {'fee': 1000,...type': 'paid'}
+  
+  Omitting 1 identical items, use -vv to show
+  Differing items:
+  {'total': 6500} != {'total': 6000}
+  {'fee': 1500} != {'fee': 1000}
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    {
+  -     'fee': 1000,
+  -     'total': 6000,
+        'delivery_type': 'paid',
+  +     'fee': 1500,
+  +     'total': 6500,
+    }
+========================= 3 failed, 16 passed in 0.15s =========================
+[код завершения: 1]
+
+$ git checkout app.py && grep -n "if zone == 'city'" app.py
+Updated 1 path from the index
+32:        fee = 1000 if zone == 'city' else 2000
+[код завершения: 0]
+
+$ .venv/bin/python -m pytest -v test_api.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/tpo-labs/tpo-labs/lab13_docker/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/tpo-labs/tpo-labs
+configfile: pytest.ini
+collecting ... collected 19 items
+
+test_api.py::test_health PASSED                                          [  5%]
+test_api.py::test_delivery[0-city-1000-1000-paid] PASSED                 [ 10%]
+test_api.py::test_delivery[9999-region-2000-11999-paid] PASSED           [ 15%]
+test_api.py::test_delivery[10000-region-0-10000-free] PASSED             [ 21%]
+test_api.py::test_bad_amount PASSED                                      [ 26%]
+test_api.py::test_missing_zone PASSED                                    [ 31%]
+test_api.py::test_missing_amount PASSED                                  [ 36%]
+test_api.py::test_free_delivery_boundary[9999-city-1000] PASSED          [ 42%]
+test_api.py::test_free_delivery_boundary[10000-city-0] PASSED            [ 47%]
+test_api.py::test_free_delivery_boundary[10001-city-0] PASSED            [ 52%]
+test_api.py::test_free_delivery_boundary[9999-region-2000] PASSED        [ 57%]
+test_api.py::test_free_delivery_boundary[10000-region-0] PASSED          [ 63%]
+test_api.py::test_free_delivery_boundary[10001-region-0] PASSED          [ 68%]
+test_api.py::test_pickup_is_free[500] PASSED                             [ 73%]
+test_api.py::test_pickup_is_free[20000] PASSED                           [ 78%]
+test_api.py::test_zones PASSED                                           [ 84%]
+test_api.py::test_unknown_route PASSED                                   [ 89%]
+test_api.py::test_post_not_allowed PASSED                                [ 94%]
+test_api.py::test_same_request_is_stable PASSED                          [100%]
+
+============================== 19 passed in 0.12s ==============================
+[код завершения: 0]
+

@@ -1,0 +1,9 @@
+$ for i in 1 2 3; do curl -s 'http://127.0.0.1:8003/delivery?amount=5000&zone=city'; echo; done
+{"delivery_type":"paid","fee":1000,"total":6000}
+
+{"delivery_type":"paid","fee":1000,"total":6000}
+
+{"delivery_type":"paid","fee":1000,"total":6000}
+
+[код завершения: 0]
+

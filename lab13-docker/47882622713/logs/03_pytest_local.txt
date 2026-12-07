@@ -1,0 +1,31 @@
+$ .venv/bin/python -m pytest -v test_api.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/tpo-labs/tpo-labs/lab13_docker/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/tpo-labs/tpo-labs
+configfile: pytest.ini
+collecting ... collected 19 items
+
+test_api.py::test_health PASSED                                          [  5%]
+test_api.py::test_delivery[0-city-1000-1000-paid] PASSED                 [ 10%]
+test_api.py::test_delivery[9999-region-2000-11999-paid] PASSED           [ 15%]
+test_api.py::test_delivery[10000-region-0-10000-free] PASSED             [ 21%]
+test_api.py::test_bad_amount PASSED                                      [ 26%]
+test_api.py::test_missing_zone PASSED                                    [ 31%]
+test_api.py::test_missing_amount PASSED                                  [ 36%]
+test_api.py::test_free_delivery_boundary[9999-city-1000] PASSED          [ 42%]
+test_api.py::test_free_delivery_boundary[10000-city-0] PASSED            [ 47%]
+test_api.py::test_free_delivery_boundary[10001-city-0] PASSED            [ 52%]
+test_api.py::test_free_delivery_boundary[9999-region-2000] PASSED        [ 57%]
+test_api.py::test_free_delivery_boundary[10000-region-0] PASSED          [ 63%]
+test_api.py::test_free_delivery_boundary[10001-region-0] PASSED          [ 68%]
+test_api.py::test_pickup_is_free[500] PASSED                             [ 73%]
+test_api.py::test_pickup_is_free[20000] PASSED                           [ 78%]
+test_api.py::test_zones PASSED                                           [ 84%]
+test_api.py::test_unknown_route PASSED                                   [ 89%]
+test_api.py::test_post_not_allowed PASSED                                [ 94%]
+test_api.py::test_same_request_is_stable PASSED                          [100%]
+
+============================== 19 passed in 0.14s ==============================
+[код завершения: 0]
+

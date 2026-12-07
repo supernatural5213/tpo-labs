@@ -1,0 +1,25 @@
+$ curl -sS http://127.0.0.1:8003/health
+{"status":"ok"}
+[код завершения: 0]
+
+$ docker stop lab13-api
+lab13-api
+[код завершения: 0]
+
+$ curl -sS http://127.0.0.1:8003/health
+curl: (7) Failed to connect to 127.0.0.1 port 8003 after 0 ms: Could not connect to server
+[код завершения: 7]
+
+$ docker start lab13-api
+lab13-api
+[код завершения: 0]
+
+$ curl -sS http://127.0.0.1:8003/health
+{"status":"ok"}
+[код завершения: 0]
+
+$ docker ps
+CONTAINER ID   IMAGE             COMMAND           CREATED          STATUS                  PORTS                      NAMES
+bb3b6d933fdf   lab13-api:local   "python app.py"   14 seconds ago   Up Less than a second   127.0.0.1:8003->8003/tcp   lab13-api
+[код завершения: 0]
+
