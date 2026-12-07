@@ -1,0 +1,21 @@
+$ curl -s http://127.0.0.1:8002/delivery.html | grep -o '<h1>.*</h1>'
+<h1>Расчёт доставки</h1>
+[код завершения: 0]
+
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8002/delivery.html
+200
+[код завершения: 0]
+
+$ curl -sI http://127.0.0.1:8002/delivery.html | grep -i -E 'x-content-type-options|referrer-policy'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+[код завершения: 0]
+
+$ .venv/bin/python -m pip_audit
+No known vulnerabilities found
+[код завершения: 0]
+
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8002/audit.json
+404
+[код завершения: 0]
+

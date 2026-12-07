@@ -1,0 +1,46 @@
+$ curl -s http://127.0.0.1:8002/
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Directory listing for /</title>
+</head>
+<body>
+<h1>Directory listing for /</h1>
+<hr>
+<ul>
+<li><a href="delivery.html">delivery.html</a></li>
+</ul>
+<hr>
+</body>
+</html>
+[код завершения: 0]
+
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8002/audit.json
+404
+[код завершения: 0]
+
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8002/.venv/pyvenv.cfg
+404
+[код завершения: 0]
+
+$ curl -s --path-as-is -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8002/../audit.json
+404
+[код завершения: 0]
+
+$ ls -a
+.
+..
+.venv
+analyze_audit.py
+audit.json
+logs
+requirements.txt
+secure_server.py
+shots
+site
+zap.yaml
+zap_before.html
+zap_before.json
+[код завершения: 0]
+

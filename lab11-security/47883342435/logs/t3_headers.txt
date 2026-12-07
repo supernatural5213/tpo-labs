@@ -1,0 +1,4 @@
+$ curl -sI http://127.0.0.1:8002/delivery.html | grep -i -E 'content-type|x-content-type-options|referrer-policy'
+Content-type: text/html
+[код завершения: 0]
+

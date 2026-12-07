@@ -1,0 +1,26 @@
+$ .venv/bin/python -m pip list | grep -i -E '^(pip|setuptools) '
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: python -m pip install --upgrade pip
+pip                     24.0
+setuptools              79.0.1
+[код завершения: 0]
+
+$ .venv/bin/python -m pip install -q --upgrade pip setuptools
+[код завершения: 0]
+
+$ .venv/bin/python -m pip list | grep -i -E '^(pip|setuptools) '
+pip                     26.3
+setuptools              84.2.1
+[код завершения: 0]
+
+$ .venv/bin/python -m pip_audit --format json --output audit_after_fix.json
+No known vulnerabilities found
+[код завершения: 0]
+
+$ python analyze_audit.py audit_after_fix.json
+Записей dependencies: 38
+Записей с непустым vulns: 0
+Всего уязвимостей: 0
+[код завершения: 0]
+
